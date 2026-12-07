@@ -1,6 +1,6 @@
 # CargoTrace_Laravel
 
-Logistics management and shipment tracking platform built with **Laravel**, **Laravel Sanctum** token-based authentication, and **TiDB Cloud** as the database backend. It includes both web operational dashboards (including automated in-app notifications) and a RESTful API, along with **Postman** collections and environments (`CargoTrace API Tests` and `CargoTrace Local`) for endpoint verification and CRUD lifecycle testing.
+Logistics management and shipment tracking platform built with **Laravel**, **Laravel Sanctum** token-based authentication, and **TiDB Cloud** (with SSL/TLS enabled) as the database backend. It includes both web operational dashboards (including automated in-app notifications) and a RESTful API, along with **Postman** collections and environments (`CargoTrace API Tests` and `CargoTrace Local`) for endpoint verification and CRUD lifecycle testing.
 
 ## Overview
 `CargoTrace_Laravel` provides web workflows and authenticated RESTful endpoints to manage shipments, record tracking checkpoints, handle operational exceptions, and trigger automated in-app notifications across shipment, tracking, and exception events.
@@ -13,19 +13,19 @@ The **CargoTrace** database uses **9 relational tables** with **`1:N`** (*one-to
 
 ### Relationships & Cardinalities (`1:N`)
 
-* **`Users` (1) ─── (N) `Shipments`** via `Shipments.Customer_id`
-* **`Users` (1) ─── (N) `Tracking_events`** via `Tracking_events.Created_by`
-* **`Users` (1) ─── (N) `Shipment_exceptions`** via `Shipment_exceptions.Resolved_by`
-* **`Users` (1) ─── (N) `Notifications`** via `Notifications.User_id`
-* **`Users` (1) ─── (N) `Audit_logs`** via `Audit_logs.User_id`
-* **`Carriers` (1) ─── (N) `Shipments`** via `Shipments.Carrier_id`
-* **`Locations` (1) ─── (N) `Shipments`** via `Shipments.Origin_location_id`
-* **`Locations` (1) ─── (N) `Shipments`** via `Shipments.Destination_location_id`
-* **`Locations` (1) ─── (N) `Tracking_events`** via `Tracking_events.Location_id`
-* **`Shipments` (1) ─── (N) `Shipment_items`** via `Shipment_items.Shipment_id`
-* **`Shipments` (1) ─── (N) `Tracking_events`** via `Tracking_events.Shipment_id`
-* **`Shipments` (1) ─── (N) `Shipment_exceptions`** via `Shipment_exceptions.Shipment_id`
-* **`Shipments` (1) ─── (N) `Notifications`** via `Notifications.Shipment_id`
+- **`Users` (1) ─── (N) `Shipments`** via `Shipments.Customer_id`
+- **`Users` (1) ─── (N) `Tracking_events`** via `Tracking_events.Created_by`
+- **`Users` (1) ─── (N) `Shipment_exceptions`** via `Shipment_exceptions.Resolved_by`
+- **`Users` (1) ─── (N) `Notifications`** via `Notifications.User_id`
+- **`Users` (1) ─── (N) `Audit_logs`** via `Audit_logs.User_id`
+- **`Carriers` (1) ─── (N) `Shipments`** via `Shipments.Carrier_id`
+- **`Locations` (1) ─── (N) `Shipments`** via `Shipments.Origin_location_id`
+- **`Locations` (1) ─── (N) `Shipments`** via `Shipments.Destination_location_id`
+- **`Locations` (1) ─── (N) `Tracking_events`** via `Tracking_events.Location_id`
+- **`Shipments` (1) ─── (N) `Shipment_items`** via `Shipment_items.Shipment_id`
+- **`Shipments` (1) ─── (N) `Tracking_events`** via `Tracking_events.Shipment_id`
+- **`Shipments` (1) ─── (N) `Shipment_exceptions`** via `Shipment_exceptions.Shipment_id`
+- **`Shipments` (1) ─── (N) `Notifications`** via `Notifications.Shipment_id`
 
 *(Note: `Audit_logs` also supports polymorphic references via `Auditable_type` and `Auditable_id` in addition to its `User_id` relationship.)*
 
@@ -183,9 +183,9 @@ Records audit trails of data changes (`Old_values` and `New_values`) and user ac
 ## Tech Stack & Infrastructure
 - **Backend Framework:** Laravel (local development server via `php artisan serve`)
 - **Authentication:** Laravel Sanctum (Bearer Token authentication) & session-based web auth
-- **Database:** TiDB Cloud
+- **Database:** TiDB Cloud (configured with SSL/TLS in `config/database.php`)
+- **Hosting / Deployment:** Wasmer (`https://cargotrace-laravel.wasmer.app`), with `Dockerfile` and `fly.toml` also present in the repository
 - **API Testing & Workspace:** Postman (`postman/` directory containing collections, environments, and workspace files)
-- **Containerization / Deployment Configs:** `Dockerfile`, `fly.toml` (present in repository)
 
 ## Key Features
 - **Shipment Management:** Create, view, update, and delete shipments with carrier, origin/destination location, customer, and ETA/delay evaluation (`EtaService`).
@@ -195,15 +195,16 @@ Records audit trails of data changes (`Old_values` and `New_values`) and user ac
 
 ## Project Structure (Key Directories)
 - `app/` — Controllers (`ShipmentController`, `TrackingController`, `ExceptionController`, etc.), models (`AppNotification`, `Shipment`, `TrackingEvent`, `ShipmentException`, etc.), services (`NotificationService`, `EtaService`), policies, and middleware
-- `database/` — Migrations, seeders (`DatabaseSeeder`), factories, and database configuration
+- `config/` — Application and database configurations (`config/database.php` configured for TiDB Cloud SSL connections)
+- `database/` — Migrations, seeders (`DatabaseSeeder`), and factories
 - `docs/` — Project documentation assets
 - `routes/` — API and web route definitions
 - `postman/` — Postman collections (`CargoTrace API Tests`), environments (`CargoTrace Local`), and workspace resources
 
 ## Application & API Links
 - **Local Web URL:** [http://127.0.0.1:8000](http://127.0.0.1:8000) (open in browser while `php artisan serve` is running)
-- **Live Web URL:** [https://cargotrace-laravel.fly.dev](https://cargotrace-laravel.fly.dev)
-- **API Base Prefix (for Postman):** `/api` (e.g., `http://127.0.0.1:8000/api/shipments` or `https://cargotrace-laravel.fly.dev/api/shipments`; `/api` alone is not a browser page)
+- **Live Web URL:** [https://cargotrace-laravel.wasmer.app](https://cargotrace-laravel.wasmer.app)
+- **API Base Prefix (for Postman):** `/api` (e.g., `http://127.0.0.1:8000/api/shipments` or `https://cargotrace-laravel.wasmer.app/api/shipments`; `/api` alone is not a browser page)
 
 ## Prerequisites & Local Setup
 1. **Clone & Install Dependencies:** Ensure PHP, Composer, and required Laravel packages are installed in your local environment.
