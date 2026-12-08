@@ -603,6 +603,13 @@
 </head>
 <body>
 
+    @php
+        $chronologicalEvents = ($shipment->trackingEvents ?? collect())->sortBy('event_time')->values();
+        $latestEventsDesc = ($shipment->trackingEvents ?? collect())->sortByDesc('event_time')->values();
+        $latestEvent = $chronologicalEvents->last();
+        $effectiveStatus = $latestEvent?->event_type ?? $shipment->current_status;
+    @endphp
+
     <!-- Sidebar Navigation -->
     <aside class="sidebar">
         <div class="brand-wrap">
@@ -778,7 +785,7 @@
                             <label>Current Status</label>
                             <p>
                                 <span class="status-badge">
-                                    ● {{ str_replace('_', ' ', $shipment->current_status) }}
+                                    ● {{ str_replace('_', ' ', $effectiveStatus) }}
                                 </span>
                             </p>
                         </div>
@@ -843,7 +850,7 @@
                         <div class="spec-item">
                             <label>Current Location (Latest Valid Event)</label>
                             <p>
-                                {{ $shipment->trackingEvents->last()?->location?->name
+                                {{ $latestEvent?->location?->name
                                     ?? $shipment->origin->name
                                     ?? '-' }}
                             </p>
@@ -864,7 +871,7 @@
                         </div>
 
                         <ul class="timeline">
-                            @foreach($shipment->exceptions as $exc)
+                            @foreach($shipment->exceptions->sortByDesc('detected_at') as $exc)
                                 <li class="timeline-item exception">
                                     <div class="timeline-meta">
                                         Terdeteksi: {{ \Carbon\Carbon::parse($exc->detected_at)->format('d-m-Y H:i') }}
@@ -912,9 +919,9 @@
                         </div>
                     </div>
 
-                    @if($shipment->trackingEvents && $shipment->trackingEvents->count() > 0)
+                    @if($latestEventsDesc->count() > 0)
                         <ul class="timeline">
-                            @foreach($shipment->trackingEvents as $event)
+                            @foreach($latestEventsDesc as $event)
                                 <li class="timeline-item">
                                     <div class="timeline-meta">
                                         <span>{{ \Carbon\Carbon::parse($event->event_time)->format('d-m-Y H:i') }}</span>
@@ -968,7 +975,7 @@
         const points = [];
         const originObj = @json($shipment->origin);
         const destObj = @json($shipment->destination);
-        const events = @json($shipment->trackingEvents);
+        const events = @json($chronologicalEvents);
 
         // 1. Marker Origin (Teal)
         const originCoords = resolveCoords(originObj);
