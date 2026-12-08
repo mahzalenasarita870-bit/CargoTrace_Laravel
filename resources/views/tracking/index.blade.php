@@ -588,8 +588,96 @@
             white-space: nowrap;
         }
 
-        .pagination {
+        /* ================= PAGINATION FIX ================= */
+        .pagination-wrap {
             margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pagination-wrap svg {
+            width: 16px !important;
+            height: 16px !important;
+            max-width: 16px !important;
+            max-height: 16px !important;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .pagination-wrap nav {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .pagination-wrap nav > div:first-child {
+            display: none;
+        }
+
+        .pagination-wrap nav > div:last-child {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pagination-wrap .pagination {
+            display: flex;
+            list-style: none;
+            gap: 6px;
+            padding: 0;
+            margin: 0;
+            align-items: center;
+        }
+
+        .pagination-wrap .page-item .page-link,
+        .pagination-wrap nav a,
+        .pagination-wrap nav span[aria-current="page"] > span,
+        .pagination-wrap nav span[aria-disabled="true"] > span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            padding: 0 11px;
+            border-radius: 9px;
+            background: #ffffff;
+            border: 1px solid rgba(30, 58, 95, 0.14);
+            color: var(--navy-primary);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.16s ease;
+        }
+
+        .pagination-wrap nav a:hover {
+            background: rgba(43, 108, 176, 0.08);
+            border-color: var(--ocean-blue);
+            color: var(--ocean-blue);
+        }
+
+        .pagination-wrap .page-item.active .page-link,
+        .pagination-wrap nav span[aria-current="page"] > span {
+            background: linear-gradient(135deg, var(--navy-primary), var(--ocean-blue));
+            color: #ffffff;
+            border-color: var(--navy-primary);
+        }
+
+        .pagination-wrap .page-item.disabled .page-link,
+        .pagination-wrap nav span[aria-disabled="true"] > span {
+            opacity: 0.45;
+            pointer-events: none;
         }
 
         @media (max-width: 1080px) {
@@ -875,7 +963,7 @@
             </div>
 
             @if(method_exists($trackingEvents, 'links'))
-                <div class="pagination">
+                <div class="pagination-wrap">
                     {{ $trackingEvents->links() }}
                 </div>
             @endif
